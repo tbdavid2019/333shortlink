@@ -1,5 +1,10 @@
 # CHANGELOG & Deployment Gotchas (開發與部署備忘錄)
 
+## 📅 [2026-11-12] Node.js 22 安全版本升級
+
+* 將 `.node-version` 升級至 `22.23.5`，防護 Node.js 官方 2026-11-11 發布之多項 High severity 安全性漏洞修補。
+
+
 ## 📅 [2026-10-29] Dependabot 安全警示修補
 
 * 將 `@intlify/core`、`@intlify/core-base`、`@intlify/shared`、`@intlify/message-compiler` 與 `vue-i18n` 統一鎖定至 `11.4.14`，修補 Vue I18n 的 7 筆 XSS 與跳脫處理警示；Schema 與環境變數無變更。
