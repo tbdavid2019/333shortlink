@@ -10,7 +10,7 @@ import { computed, provide } from 'vue'
 import * as z from 'zod'
 import AutoFormField from './AutoFormField.vue'
 import AutoFormLabel from './AutoFormLabel.vue'
-import { beautifyObjectName, getBaseType } from './utils'
+import { beautifyObjectName, getArrayElementSchema, getBaseType } from './utils'
 
 const props = defineProps<{
   fieldName: string
@@ -20,28 +20,13 @@ const props = defineProps<{
   disabled?: boolean
 }>()
 
-function isZodArray(
-  item: z.ZodArray<any> | z.ZodDefault<any>,
-): item is z.ZodArray<any> {
-  return item instanceof z.ZodArray
-}
-
-function isZodDefault(
-  item: z.ZodArray<any> | z.ZodDefault<any>,
-): item is z.ZodDefault<any> {
-  return item instanceof z.ZodDefault
-}
-
 const itemShape = computed(() => {
   if (!props.schema)
     return
 
-  const schema: z.ZodAny = isZodArray(props.schema)
-    ? props.schema._def.type
-    : isZodDefault(props.schema)
-    // @ts-expect-error missing schema
-      ? props.schema._def.innerType._def.type
-      : null
+  const schema = getArrayElementSchema(props.schema as unknown as z.ZodAny)
+  if (!schema)
+    return
 
   return {
     type: getBaseType(schema),

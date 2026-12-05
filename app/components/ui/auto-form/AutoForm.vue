@@ -3,11 +3,11 @@ import type { FormContext, GenericObject } from 'vee-validate'
 import type { z, ZodAny } from 'zod'
 import type { Config, ConfigItem, Dependency, Shape } from './interface'
 import { Form } from '@/components/ui/form'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '~/utils/zod-typed-schema'
 import { computed, toRefs } from 'vue'
 import AutoFormField from './AutoFormField.vue'
 import { provideDependencies } from './dependencies'
-import { getBaseSchema, getBaseType, getDefaultValueInZodStack, getObjectFormSchema, type ZodObjectOrWrapped } from './utils'
+import { buildObjectShapes, getObjectFormSchema, type ZodObjectOrWrapped } from './utils'
 
 const props = defineProps<{
   schema: T
@@ -24,26 +24,8 @@ const { dependencies } = toRefs(props)
 provideDependencies(dependencies)
 
 const shapes = computed(() => {
-  // @ts-expect-error ignore {} not assignable to object
-  const val: { [key in keyof T]: Shape } = {}
   const baseSchema = getObjectFormSchema(props.schema)
-  const shape = baseSchema.shape
-  Object.keys(shape).forEach((name) => {
-    const item = shape[name] as ZodAny
-    const baseItem = getBaseSchema(item) as ZodAny
-    let options = (baseItem && 'values' in baseItem._def) ? baseItem._def.values as string[] : undefined
-    if (!Array.isArray(options) && typeof options === 'object')
-      options = Object.values(options)
-
-    val[name as keyof T] = {
-      type: getBaseType(item),
-      default: getDefaultValueInZodStack(item),
-      options,
-      required: !['ZodOptional', 'ZodNullable'].includes(item._def.typeName),
-      schema: baseItem,
-    }
-  })
-  return val
+  return buildObjectShapes(baseSchema.shape) as { [key in keyof T]: Shape }
 })
 
 const fields = computed(() => {

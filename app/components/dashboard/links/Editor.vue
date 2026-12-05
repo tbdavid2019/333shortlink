@@ -1,12 +1,12 @@
 <script setup>
 import { LinkSchema, nanoid } from '@@/schemas/link'
-import { toTypedSchema } from '@vee-validate/zod'
 import { Shuffle, Sparkles } from 'lucide-vue-next'
 import { getQuery } from 'ufo'
 import { useForm } from 'vee-validate'
 import { toast } from 'vue-sonner'
 import { z } from 'zod'
 import { DependencyType } from '@/components/ui/auto-form/interface'
+import { toTypedSchema } from '~/utils/zod-typed-schema'
 
 const props = defineProps({
   link: {

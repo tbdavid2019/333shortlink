@@ -1,5 +1,20 @@
 # CHANGELOG & Deployment Gotchas (開發與部署備忘錄)
 
+## 📅 [2026-12-05] 修復已登入首頁跳轉 404 問題與修補全數 Dependabot 安全警示
+
+* **修復已登入用戶開啟首頁跳轉 `/dashboard/links` 顯示 404（Zod v4 相容性）**：
+  * **問題根因**：先前升級 `zod` 至 `4.6.x`，但 `@vee-validate/zod@4.15.1` 與 `app/components/ui/auto-form/` 仍呼叫 Zod v3 內部 API（`value._def.defaultValue()`、`_def.typeName`、`_def.values`、`_def.type`），導致已登入狀態訪問 `/`（含 `glsoft.ai`）由 `auth.global.ts` 自動導向 `/dashboard/links` 時拋出 `TypeError: t._def.defaultValue is not a function`，並被 `app/error.vue` 顯示為 404 畫面。
+  * **程式碼修正**：
+    * 新增 [`app/utils/zod-typed-schema.ts`](app/utils/zod-typed-schema.ts)，實作相容 Zod v4（與 Zod v3）的 `toTypedSchema`，正確處理 `def.defaultValue` 取值、`invalid_union` 的 `errors` 結構與巢狀路徑描述。
+    * 更新 [`app/components/ui/auto-form/utils.ts`](app/components/ui/auto-form/utils.ts)、[`AutoForm.vue`](app/components/ui/auto-form/AutoForm.vue)、[`AutoFormFieldObject.vue`](app/components/ui/auto-form/AutoFormFieldObject.vue) 與 [`AutoFormFieldArray.vue`](app/components/ui/auto-form/AutoFormFieldArray.vue)，共用 `buildObjectShapes` 並支援 Zod v4 的 `def.type`、`options` / `entries` 與 `element`。
+    * 更新 [`app/components/dashboard/links/Editor.vue`](app/components/dashboard/links/Editor.vue) 改用 `~/utils/zod-typed-schema`。
+    * 強化 [`app/error.vue`](app/error.vue)：僅在 `404` 時顯示 `404.svg`，非 404 執行期錯誤改顯示實際狀態碼與錯誤訊息及返回首頁按鈕，避免將 500 例外誤判為 404。
+* **修補全數 Dependabot 安全警示與 `pnpm audit` 漏洞（0 vulnerabilities）**：
+  * 將 [`package.json`](package.json) 之 `nuxt` 升級至 `^4.7.1`（連帶更新 `@nuxt/nitro-server`、`@nuxt/vite-server`、`@nuxt/schema` 至 `4.7.1`）。
+  * 於 [`pnpm-workspace.yaml`](pnpm-workspace.yaml) 更新 `@intlify/*` 與 `vue-i18n` 至 `11.4.25`，並透過 `overrides` 將 `tar`（`^8.1.3`）、`glob`（`^14.0.7`）、`node-forge`（`^1.4.4`）、`minimatch`（`^11.0.10`）、`cross-spawn`（`^7.1.2`）、`ws`（`^8.23.1`）、`terser`（`^5.51.4`）鎖定至修補版本，`pnpm audit` 降至 `0` 項弱點。
+* **測試驗證**：新增 [`tests/zod-typed-schema.spec.ts`](tests/zod-typed-schema.spec.ts) 覆蓋 Zod v4 預設值、`cast`、`parse`、`describe` 與 `auto-form` 工具函式；`pnpm lint`（0 errors）、`pnpm build:worker`、`pnpm test`（13 個測試檔、69 項測試）、`pnpm audit`（0 vulnerabilities）與本機 `wrangler dev` 已登入 `/` → `/dashboard/links` 端對端驗證全數通過。
+* **部署備註**：本機工作目錄未含 `wrangler.local.jsonc` / `wrangler.*.local.jsonc`（僅含範本 `wrangler.jsonc`），需於設定真實 KV Namespace ID 後執行 `pnpm run deploy` 或 `pnpm run deploy:all` 更新線上 Worker（包含 `glsoft.ai`）。
+
 ## 📅 [2026-11-12] Node.js 22 安全版本升級
 
 * 將 `.node-version` 升級至 `22.23.5`，防護 Node.js 官方 2026-11-11 發布之多項 High severity 安全性漏洞修補。
