@@ -6,6 +6,7 @@ import { useForm } from 'vee-validate'
 import { toast } from 'vue-sonner'
 import { z } from 'zod'
 import { DependencyType } from '@/components/ui/auto-form/interface'
+import { useImeFormGuard } from '~/utils/ime'
 import { toTypedSchema } from '~/utils/zod-typed-schema'
 
 const props = defineProps({
@@ -18,6 +19,7 @@ const props = defineProps({
 const emit = defineEmits(['update:link'])
 
 const { t } = useI18n()
+const ime = useImeFormGuard()
 const link = ref(props.link)
 const dialogOpen = ref(false)
 
@@ -240,6 +242,8 @@ onMounted(() => {
 })
 
 async function onSubmit(formData) {
+  if (ime.isBlocking())
+    return
   const payload = {
     url: formData.url,
     slug: formData.slug,
@@ -301,6 +305,7 @@ const { previewMode } = useRuntimeConfig().public
         :form="form"
         :field-config="fieldConfig"
         :dependencies="dependencies"
+        v-on="ime.formEvents"
         @submit="onSubmit"
       >
         <template #slug="slotProps">

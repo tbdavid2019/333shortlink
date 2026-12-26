@@ -1,8 +1,10 @@
 <script setup>
 import { Fingerprint, KeyRound, LoaderCircle, Plus, Trash2 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
+import { useImeFormGuard } from '~/utils/ime'
 import { prepareCreationOptions, serializePasskeyCredential } from '~/utils/passkey'
 
+const ime = useImeFormGuard()
 const passkeys = ref([])
 const passkeyName = ref('')
 const supported = ref(false)
@@ -27,7 +29,7 @@ async function loadPasskeys() {
 }
 
 async function addPasskey() {
-  if (!passkeyName.value.trim() || adding.value)
+  if (ime.isBlocking() || !passkeyName.value.trim() || adding.value)
     return
 
   adding.value = true
@@ -132,7 +134,9 @@ onMounted(() => {
           class="
             flex flex-col gap-3
             sm:flex-row
-          " @submit.prevent="addPasskey"
+          "
+          v-on="ime.formEvents"
+          @submit.prevent="addPasskey"
         >
           <Input
             v-model="passkeyName"

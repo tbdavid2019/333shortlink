@@ -2,10 +2,12 @@
 import { AlertCircle, Fingerprint, KeyRound, LoaderCircle } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import BrandLogo from '~/components/BrandLogo.vue'
+import { useImeFormGuard } from '~/utils/ime'
 import { useLoginCopy } from '~/utils/login-copy'
 import { prepareRequestOptions, serializePasskeyCredential } from '~/utils/passkey'
 
 const copy = useLoginCopy()
+const ime = useImeFormGuard()
 const token = ref('')
 const passkeySupported = ref(false)
 const passkeyLoading = ref(false)
@@ -52,7 +54,7 @@ async function signInWithPasskey() {
 }
 
 async function signInWithToken() {
-  if (!token.value || tokenLoading.value)
+  if (ime.isBlocking() || !token.value || tokenLoading.value)
     return
 
   tokenLoading.value = true
@@ -207,7 +209,7 @@ async function signInWithToken() {
             >
               {{ copy.tokenDescription }}
             </p>
-            <form class="space-y-4" @submit.prevent="signInWithToken">
+            <form class="space-y-4" v-on="ime.formEvents" @submit.prevent="signInWithToken">
               <input
                 v-model="token"
                 name="site-token"
