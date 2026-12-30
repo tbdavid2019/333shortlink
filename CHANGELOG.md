@@ -1,5 +1,9 @@
 # CHANGELOG & Deployment Gotchas (開發與部署備忘錄)
 
+## 📅 [2026-12-30] Dependabot 安全警示修補
+
+* 透過 `pnpm-workspace.yaml` overrides 將 `node-forge` 升級至 `1.5.0`、`tar` 升級至 `^8.2.3`（最新版），並將直接依賴 `ua-parser-js` 升級至 `^2.0.11`，清除全部 open 警示。
+
 ## 📅 [2026-12-05] 修復已登入首頁跳轉 404 問題與修補全數 Dependabot 安全警示
 
 * **修復已登入用戶開啟首頁跳轉 `/dashboard/links` 顯示 404（Zod v4 相容性）**：
